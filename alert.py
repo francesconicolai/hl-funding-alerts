@@ -29,7 +29,7 @@ API = "https://api.hyperliquid.xyz/info"
 THRESHOLD, MIN_VOL, COOLDOWN_H = 2.0, 5e6, 24
 STATE = HERE / "state" / "last_alert.json"
 PAYOFF = json.loads((HERE / "spike_payoff.json").read_text())
-with open(HERE / "xyz_share_map.csv", newline="") as fh:
+with open(HERE / "xyz_share_map.csv", newline="") as fh:  # only markets validated against share prices
     SHARES = {r["market"]: r["yahoo"] for r in csv.DictReader(fh)}
 
 
