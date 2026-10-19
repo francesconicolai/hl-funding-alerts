@@ -1,0 +1,26 @@
+# Hyperliquid funding-spike email alert
+
+GitHub Actions runs `alert.py` every 30 minutes (`.github/workflows/alert.yml`). It emails
+when any Hyperliquid perp (main dex and HIP-3 dexes) with 24h volume of at least $5M has
+predicted funding beyond +-200% a year, at most once per market per 24 hours. Each alert
+carries the historical hedged payoff for that spike level (`spike_payoff.json`, from the
+event study in the parent project, `docs/RESULTS_20261019_funding_spikes.md`).
+
+## Secrets (Settings -> Secrets and variables -> Actions)
+
+- `SMTP_USER`: sending address, e.g. a Gmail address
+- `SMTP_PASSWORD`: an app password for that account (Gmail: Google Account -> Security ->
+  2-Step Verification -> App passwords), not the normal password
+- `ALERT_TO`: address that receives alerts
+- Optional `SMTP_HOST` (default smtp.gmail.com) and `SMTP_PORT` (default 465)
+
+## Test
+
+Actions tab -> funding-spike-alert -> Run workflow -> tick "Send a test email".
+Locally: `python alert.py --dry-run` prints what would be sent without emailing.
+
+## Stop
+
+Actions tab -> funding-spike-alert -> "..." -> Disable workflow.
+
+Research tool, not investment advice.

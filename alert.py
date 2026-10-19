@@ -1,0 +1,139 @@
+"""Hyperliquid funding-spike email alert, run on a schedule by GitHub Actions.
+
+Each run takes one snapshot of every live perp on every Hyperliquid dex (main and HIP-3) from
+the public info API. A market alerts when its 24h notional volume is at least MIN_VOL and its
+current predicted funding is beyond +-THRESHOLD (annualised), unless it alerted in the last
+COOLDOWN_H hours. Alerts are emailed in one message per run, with the historical payoff for the
+spike's level from spike_payoff.json (main-dex event study, 2023-05 to 2026-10, $5M volume,
+net of 40 bp round-trip costs). state/last_alert.json records alert times between runs.
+
+Environment (GitHub secrets): SMTP_USER, SMTP_PASSWORD, ALERT_TO; optional SMTP_HOST
+(default smtp.gmail.com) and SMTP_PORT (default 465, SSL).
+Usage:
+  python alert.py            check and email any alerts
+  python alert.py --dry-run  check and print instead of emailing; state is not changed
+  python alert.py --test     send a test email
+"""
+import csv
+import json
+import os
+import smtplib
+import sys
+import time
+import urllib.request
+from email.message import EmailMessage
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+API = "https://api.hyperliquid.xyz/info"
+THRESHOLD, MIN_VOL, COOLDOWN_H = 2.0, 5e6, 24
+STATE = HERE / "state" / "last_alert.json"
+PAYOFF = json.loads((HERE / "spike_payoff.json").read_text())
+with open(HERE / "xyz_share_map.csv", newline="") as fh:
+    SHARES = {r["market"]: r["yahoo"] for r in csv.DictReader(fh)}
+
+
+def info(payload):
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(API, data=json.dumps(payload).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception:
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"info request failed: {payload}")
+
+
+def snapshot():
+    rows = []
+    for d in info({"type": "perpDexs"}):
+        dex = d["name"] if d else ""
+        meta, ctxs = info({"type": "metaAndAssetCtxs", "dex": dex} if dex else {"type": "metaAndAssetCtxs"})
+        for u, c in zip(meta["universe"], ctxs):
+            if u.get("isDelisted"):
+                continue
+            try:
+                rows.append({"coin": u["name"], "dex": dex or "main", "fund": float(c["funding"]) * 8760,
+                             "prem": float(c.get("premium") or 0), "vol": float(c["dayNtlVlm"]),
+                             "oi": float(c["openInterest"]) * float(c["markPx"])})
+            except (TypeError, ValueError, KeyError):
+                continue
+    return rows
+
+
+def payoff(f):
+    side, a = ("pos" if f > 0 else "neg"), abs(f)
+    for lo, hi in [(1, 2), (2, 3), (3, 5), (5, 10)]:
+        if a < hi:
+            return PAYOFF.get(f"{side}_{lo}_{hi}")
+    return PAYOFF.get(f"{side}_10_inf")
+
+
+def describe(r):
+    f = r["fund"]
+    trade = "short perp + long spot/share" if f > 0 else "long perp + short spot/share (needs borrow)"
+    name = r["coin"].split(":", 1)[-1]
+    if r["dex"] == "main":
+        hedge = "spot of the same coin"
+    elif r["dex"] == "xyz":
+        hedge = f"listed share {SHARES[name]}" if name in SHARES else "no mapped listed share (likely unhedgeable)"
+    else:
+        hedge = f"HIP-3 dex '{r['dex']}': check what can hedge it"
+    p = payoff(f) if r["dex"] == "main" else None
+    hist = (f"History for this level ({p['events']} main-dex events): net over 72h mean {p['net72_mean_bp']:.0f} bp, "
+            f"median {p['net72_median_bp']:.0f} bp, 5th percentile {p['net72_p05_bp']:.0f} bp, "
+            f"lost money in {p['share_losing_72h_pct']:.0f}% of events; net over 24h mean {p['net24_mean_bp']:.0f} bp."
+            if p else "No historical estimate: the event study covers main-dex perps only.")
+    return (f"{r['coin']}: funding {100 * f:+.0f}%/yr (current hour, predicted), premium {1e4 * r['prem']:+.1f} bp, "
+            f"24h volume ${r['vol'] / 1e6:.1f}m, open interest ${r['oi'] / 1e6:.1f}m\n"
+            f"  Trade: {trade}. Hedge: {hedge}.\n  {hist}")
+
+
+def send(subject, body):
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = subject, os.environ["SMTP_USER"], os.environ["ALERT_TO"]
+    msg.set_content(body)
+    host, port = os.environ.get("SMTP_HOST") or "smtp.gmail.com", int(os.environ.get("SMTP_PORT") or 465)
+    with smtplib.SMTP_SSL(host, port, timeout=30) as s:
+        s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+        s.send_message(msg)
+
+
+FOOTER = ("\n\nThresholds: |funding| >= 200%/yr, 24h volume >= $5M, one alert per market per 24h. "
+          "Historical figures are hedged returns net of 40 bp round-trip costs and are not a forecast; "
+          "the live rate is the predicted rate for the current hour and can fade before it settles. "
+          "Research tool, not investment advice.")
+
+
+def main():
+    if "--test" in sys.argv:
+        send("Hyperliquid spike alert: test", "Test message: the alert email works." + FOOTER)
+        print("test email sent")
+        return
+    dry = "--dry-run" in sys.argv
+    now = time.time()
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    rows = snapshot()
+    hits = [r for r in rows if abs(r["fund"]) >= THRESHOLD and r["vol"] >= MIN_VOL
+            and now - state.get(r["coin"], 0) >= COOLDOWN_H * 3600]
+    hits.sort(key=lambda r: -abs(r["fund"]))
+    print(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}: {len(rows)} markets, {len(hits)} new alerts")
+    if not hits:
+        return
+    body = (f"Funding spikes at {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}:\n\n"
+            + "\n\n".join(describe(r) for r in hits) + FOOTER)
+    subject = "Hyperliquid funding spike: " + ", ".join(f"{r['coin']} {100 * r['fund']:+.0f}%" for r in hits[:4])
+    if dry:
+        print(subject + "\n\n" + body)
+        return
+    send(subject, body)
+    for r in hits:
+        state[r["coin"]] = now
+    STATE.parent.mkdir(exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=1, sort_keys=True))
+    print("email sent:", subject)
+
+
+if __name__ == "__main__":
+    main()

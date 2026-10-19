@@ -1,0 +1,102 @@
+{
+ "pos_1_2": {
+  "events": 1195,
+  "coins": 95,
+  "net24_mean_bp": -16.7,
+  "net72_mean_bp": 7.3,
+  "net72_median_bp": 2.9,
+  "net72_p05_bp": -18.6,
+  "funding72_mean_bp": 37.9,
+  "share_losing_72h_pct": 44.4
+ },
+ "pos_2_3": {
+  "events": 410,
+  "coins": 74,
+  "net24_mean_bp": 2.1,
+  "net72_mean_bp": 47.8,
+  "net72_median_bp": 43.0,
+  "net72_p05_bp": -1.4,
+  "funding72_mean_bp": 72.6,
+  "share_losing_72h_pct": 6.6
+ },
+ "pos_3_5": {
+  "events": 141,
+  "coins": 39,
+  "net24_mean_bp": 20.2,
+  "net72_mean_bp": 78.2,
+  "net72_median_bp": 71.5,
+  "net72_p05_bp": 11.8,
+  "funding72_mean_bp": 93.9,
+  "share_losing_72h_pct": 1.4
+ },
+ "pos_5_10": {
+  "events": 14,
+  "coins": 14,
+  "net24_mean_bp": 30.5,
+  "net72_mean_bp": 63.5,
+  "net72_median_bp": 81.2,
+  "net72_p05_bp": -33.1,
+  "funding72_mean_bp": 49.5,
+  "share_losing_72h_pct": 7.1
+ },
+ "pos_10_inf": {
+  "events": 2,
+  "coins": 2,
+  "net24_mean_bp": 103.0,
+  "net72_mean_bp": 107.1,
+  "net72_median_bp": 107.1,
+  "net72_p05_bp": 106.5,
+  "funding72_mean_bp": 9.6,
+  "share_losing_72h_pct": 0.0
+ },
+ "neg_1_2": {
+  "events": 405,
+  "coins": 79,
+  "net24_mean_bp": -17.4,
+  "net72_mean_bp": 3.9,
+  "net72_median_bp": -4.9,
+  "net72_p05_bp": -32.8,
+  "funding72_mean_bp": 34.4,
+  "share_losing_72h_pct": 55.8
+ },
+ "neg_2_3": {
+  "events": 167,
+  "coins": 47,
+  "net24_mean_bp": 4.3,
+  "net72_mean_bp": 55.9,
+  "net72_median_bp": 29.5,
+  "net72_p05_bp": -24.0,
+  "funding72_mean_bp": 80.8,
+  "share_losing_72h_pct": 22.8
+ },
+ "neg_3_5": {
+  "events": 104,
+  "coins": 47,
+  "net24_mean_bp": 26.4,
+  "net72_mean_bp": 97.1,
+  "net72_median_bp": 63.1,
+  "net72_p05_bp": -14.8,
+  "funding72_mean_bp": 117.1,
+  "share_losing_72h_pct": 19.2
+ },
+ "neg_5_10": {
+  "events": 32,
+  "coins": 27,
+  "net24_mean_bp": 49.4,
+  "net72_mean_bp": 73.8,
+  "net72_median_bp": 41.6,
+  "net72_p05_bp": 10.9,
+  "funding72_mean_bp": 49.5,
+  "share_losing_72h_pct": 3.1
+ },
+ "neg_10_inf": {
+  "events": 20,
+  "coins": 20,
+  "net24_mean_bp": 194.9,
+  "net72_mean_bp": 245.5,
+  "net72_median_bp": 166.0,
+  "net72_p05_bp": 69.7,
+  "funding72_mean_bp": 110.7,
+  "share_losing_72h_pct": 0.0
+ }
+}
