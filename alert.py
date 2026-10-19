@@ -95,8 +95,19 @@ def send(subject, body):
     msg["Subject"], msg["From"], msg["To"] = subject, os.environ["SMTP_USER"], os.environ["ALERT_TO"]
     msg.set_content(body)
     host, port = os.environ.get("SMTP_HOST") or "smtp.gmail.com", int(os.environ.get("SMTP_PORT") or 465)
+    user = os.environ["SMTP_USER"].strip()
+    # Gmail displays app passwords in groups of four; spaces and stray line breaks are not part of it
+    password = "".join(os.environ["SMTP_PASSWORD"].split())
+    if not password:
+        raise SystemExit("SMTP_PASSWORD is empty")
+    if not password.isascii():
+        raise SystemExit("SMTP_PASSWORD contains non-ASCII characters; re-enter the app password")
+    print(f"SMTP login to {host}:{port}, password length {len(password)}")  # length only, never the value
     with smtplib.SMTP_SSL(host, port, timeout=30) as s:
-        s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+        try:
+            s.login(user, password)
+        except smtplib.SMTPAuthenticationError as e:
+            raise SystemExit(f"SMTP login rejected ({e.smtp_code}): check the app password") from None
         s.send_message(msg)
 
 
