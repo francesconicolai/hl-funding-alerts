@@ -1,10 +1,10 @@
 """Hyperliquid funding-spike email alert, run on a schedule by GitHub Actions.
 
 Each run takes one snapshot of every live perp on every Hyperliquid dex (main and HIP-3) from
-the public info API. A market alerts when its 24h notional volume is at least MIN_VOL and its
-current predicted funding is beyond +-THRESHOLD (annualised), unless it alerted in the last
-COOLDOWN_H hours. Alerts are emailed in one message per run, with the historical payoff for the
-spike's level from spike_payoff.json (main-dex event study, 2023-05 to 2026-10, $5M volume,
+the public info API. A market alerts when it can be hedged (main-dex coin, or xyz stock perp with a
+validated listed share), its 24h notional volume is at least MIN_VOL and its current predicted
+funding is beyond +-THRESHOLD (annualised), unless it alerted in the last COOLDOWN_H hours.
+Alerts are emailed in one message per run, with the historical payoff for the spike's level from spike_payoff.json (main-dex event study, 2023-05 to 2026-10, $5M volume,
 net of 40 bp round-trip costs). state/last_alert.json records alert times between runs.
 
 Environment (GitHub secrets): SMTP_USER, SMTP_PASSWORD, ALERT_TO; optional SMTP_HOST
@@ -70,6 +70,12 @@ def payoff(f):
     return PAYOFF.get(f"{side}_10_inf")
 
 
+def hedgeable(r):
+    """Main-dex coins (spot of the same coin) and xyz stock perps with a share validated against prices.
+    Private companies, unmapped xyz names and other HIP-3 dexes are skipped."""
+    return r["dex"] == "main" or (r["dex"] == "xyz" and r["coin"].split(":", 1)[-1] in SHARES)
+
+
 def describe(r):
     f = r["fund"]
     trade = "short perp + long spot/share" if f > 0 else "long perp + short spot/share (needs borrow)"
@@ -81,10 +87,14 @@ def describe(r):
     else:
         hedge = f"HIP-3 dex '{r['dex']}': check what can hedge it"
     p = payoff(f) if r["dex"] == "main" else None
-    hist = (f"History for this level ({p['events']} main-dex events): net over 72h mean {p['net72_mean_bp']:.0f} bp, "
-            f"median {p['net72_median_bp']:.0f} bp, 5th percentile {p['net72_p05_bp']:.0f} bp, "
-            f"lost money in {p['share_losing_72h_pct']:.0f}% of events; net over 24h mean {p['net24_mean_bp']:.0f} bp."
-            if p else "No historical estimate: the event study covers main-dex perps only.")
+    if p:
+        hist = (f"History for this level ({p['events']} main-dex events): net over 72h mean {p['net72_mean_bp']:.0f} bp, "
+                f"median {p['net72_median_bp']:.0f} bp, 5th percentile {p['net72_p05_bp']:.0f} bp, "
+                f"lost money in {p['share_losing_72h_pct']:.0f}% of events; net over 24h mean {p['net24_mean_bp']:.0f} bp.")
+    else:
+        hist = ("Caution: for xyz stock perps the hedge waits for the share market to open. Past hedged spikes in "
+                "Samsung and SK hynix (Feb-Oct 2026, entry at the next KRX close, 3-day hold, ~104 bp costs) lost money "
+                "in 71-88% of cases.")
     return (f"{r['coin']}: funding {100 * f:+.0f}%/yr (current hour, predicted), premium {1e4 * r['prem']:+.1f} bp, "
             f"24h volume ${r['vol'] / 1e6:.1f}m, open interest ${r['oi'] / 1e6:.1f}m\n"
             f"  Trade: {trade}. Hedge: {hedge}.\n  {hist}")
@@ -111,7 +121,8 @@ def send(subject, body):
         s.send_message(msg)
 
 
-FOOTER = ("\n\nThresholds: |funding| >= 200%/yr, 24h volume >= $5M, one alert per market per 24h. "
+FOOTER = ("\n\nThresholds: hedgeable markets only, |funding| >= 200%/yr, 24h volume >= $5M, "
+          "one alert per market per 24h. "
           "Historical figures are hedged returns net of 40 bp round-trip costs and are not a forecast; "
           "the live rate is the predicted rate for the current hour and can fade before it settles. "
           "Research tool, not investment advice.")
@@ -126,7 +137,7 @@ def main():
     now = time.time()
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     rows = snapshot()
-    hits = [r for r in rows if abs(r["fund"]) >= THRESHOLD and r["vol"] >= MIN_VOL
+    hits = [r for r in rows if abs(r["fund"]) >= THRESHOLD and r["vol"] >= MIN_VOL and hedgeable(r)
             and now - state.get(r["coin"], 0) >= COOLDOWN_H * 3600]
     hits.sort(key=lambda r: -abs(r["fund"]))
     print(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}: {len(rows)} markets, {len(hits)} new alerts")
