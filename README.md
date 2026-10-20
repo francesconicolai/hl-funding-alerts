@@ -13,6 +13,10 @@ paper-trading record of capped new-listing shorts (`docs/SPEC_listing_short_capp
 research project), with an email on each paper entry and exit and the ledger in
 `state/listing_ledger.csv`.
 
+A third workflow (`.github/workflows/hip4.yml`, every 3 hours) runs `hip4_collector.py`: forward
+snapshots of HIP-4 BTC/ETH price contracts against Deribit-implied probabilities, with paper entries
+and scoring (`docs/SPEC_hip4_vs_deribit.md` in the research project). It sends no email.
+
 ## Secrets (Settings -> Secrets and variables -> Actions)
 
 - `SMTP_USER`: sending address, e.g. a Gmail address
