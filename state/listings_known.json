@@ -1,0 +1,714 @@
+{
+ "0G": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "2Z": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AAVE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ACE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ADA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AERO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AIXBT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ALGO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ALT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ANIME": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "APE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "APEX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "APT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ARB": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ASTER": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ATOM": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AVAX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AVNT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AXS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "AZTEC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BABY": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BANANA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BCH": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BERA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BIGTIME": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BIO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BLUR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BNB": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BOME": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BRETT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BSV": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "BTC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CAKE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CASHCAT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CELO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CFX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CHIP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "COMP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "CRV": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "DASH": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "DOGE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "DOT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "DYDX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "DYM": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "EIGEN": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ENA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ENS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ETC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ETH": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ETHFI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "FARTCOIN": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "FET": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "FIL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "FOGO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GALA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GAS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GMT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GMX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GOAT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GRAM": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GRASS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "GRIFFAIN": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "HBAR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "HEMI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "HMSTR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "HYPE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "HYPER": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ICP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "IMX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "INIT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "INJ": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "IO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "IOTA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "JTO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "JUP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "KAITO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "KAS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LAYER": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LDO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LINEA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LINK": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LIT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "LTC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MANTA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ME": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MEGA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MELANIA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MEME": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MERL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MET": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MINA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MNT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MON": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MOODENG": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MORPHO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "MOVE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "NEAR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "NEO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "NIL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "NOT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "NXPC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ONDO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "OP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ORDI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PAXG": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PENDLE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PENGU": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PEOPLE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PNUT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "POL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "POLYX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PONS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "POPCAT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PROVE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PUMP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PURR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "PYTH": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "RENDER": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "RESOLV": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "REZ": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "RSR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "RUNE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "S": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SAGA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SAND": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SEI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SKR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SKY": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SNX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SOL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SOPH": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SPX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "STABLE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "STBL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "STRK": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "STX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SUI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SUPER": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SUSHI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "SYRUP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TAO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TIA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TNSR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TRB": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TRUMP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TRX": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "TURBO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "UMA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "UNI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "USELESS": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "USUAL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "VIRTUAL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "VVV": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "W": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "WCT": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "WIF": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "WLD": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "WLFI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "XAI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "XLM": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "XMR": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "XPL": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "XRP": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "YGG": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZEC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZEN": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZETA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZK": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZORA": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "ZRO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kBONK": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kFLOKI": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kLUNC": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kNEIRO": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kPEPE": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ },
+ "kSHIB": {
+  "baseline": true,
+  "first_seen": "2026-10-20"
+ }
+}
