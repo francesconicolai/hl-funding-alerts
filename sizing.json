@@ -1,10 +1,22 @@
 {
- "_comment": "Inputs for the sizing block in alert emails. Sizes are quoted per unit_capital_usd of capital so they scale linearly. full_kelly_* is hedged notional per $ of capital from the event study (2023-05 to 2026-10, spikes >= 200%/yr, $5M volume, 72h hold, 40 bp costs) under a 0.2%-per-trade chance of losing the whole position (venue or stablecoin failure). The short_spot side excludes the cost of borrowing spot. The liquidity maximum is the smaller of max_share_of_daily_volume x 24h perp volume and max_share_of_open_interest x open interest.",
+ "_comment": "Inputs for the sizing block in alert emails. Sizes are quoted per unit_capital_usd of capital so they scale linearly. full_kelly_* is hedged notional per $ of capital from the event study (2023-05 to 2026-10, spikes >= 200%/yr, $5M volume, 72h hold, 40 bp costs) under a 0.2%-per-trade chance of losing the whole position (venue or stablecoin failure). The short_spot side excludes the cost of borrowing spot. The liquidity maximum is the smaller of max_share_of_daily_volume x 24h perp volume and max_share_of_open_interest x open interest; on Hyperliquid spot it is also capped at max_share_of_spot_volume x 24h spot volume.",
  "unit_capital_usd": 1000,
  "full_kelly_long_spot": 0.64,
  "full_kelly_short_spot": 0.75,
  "perp_leverage": 3,
  "max_share_of_daily_volume": 0.02,
  "max_share_of_open_interest": 0.05,
- "hold_hours": 72
+ "max_share_of_spot_volume": 0.02,
+ "hold_hours": 72,
+ "study_cost_bp": 40,
+ "_comment_routes": "Round-trip cost in bp for both legs (entry and exit) = 2 x (hedge-leg fee + Hyperliquid perp fee) + slippage. Base-tier fees from exchange schedules and third-party guides as of 2026; check your own tier. 'needs': hl_spot = a Hyperliquid USDC spot pair tracking the perp; global = a global exchange listing the coin (not checked automatically). 'backtested': false means the route's own funding or financing was not in the event study. 'sides': which spikes the route can trade without borrowing (pos = short perp/long hedge; neg = long perp/short hedge).",
+ "routes": [
+  {"name": "Hyperliquid spot + perp, limit (maker) orders", "cost_bp": 15, "needs": "hl_spot", "backtested": true, "sides": ["pos"]},
+  {"name": "Hyperliquid spot + perp, market (taker) orders", "cost_bp": 29, "needs": "hl_spot", "backtested": true, "sides": ["pos"]},
+  {"name": "Global exchange spot (Binance/OKX/Bybit, ~8-10 bp per side) + Hyperliquid perp, limit orders", "cost_bp": 23, "needs": "global", "backtested": true, "sides": ["pos"]},
+  {"name": "Global exchange spot + Hyperliquid perp, market orders", "cost_bp": 35, "needs": "global", "backtested": true, "sides": ["pos"]},
+  {"name": "UK exchange spot (~40 bp per side) + Hyperliquid perp", "cost_bp": 99, "needs": "global", "backtested": true, "sides": ["pos"]},
+  {"name": "Perp vs perp: opposite position in the same coin's perp on Binance/OKX/Bybit, limit orders", "cost_bp": 11, "needs": "global", "backtested": false, "sides": ["pos", "neg"]},
+  {"name": "Global exchange margin: borrow and sell spot + Hyperliquid perp, market orders", "cost_bp": 35, "needs": "global", "backtested": true, "sides": ["neg"]}
+ ]
 }

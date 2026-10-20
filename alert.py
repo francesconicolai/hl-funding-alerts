@@ -59,10 +59,34 @@ def snapshot():
             try:
                 rows.append({"coin": u["name"], "dex": dex or "main", "fund": float(c["funding"]) * 8760,
                              "prem": float(c.get("premium") or 0), "vol": float(c["dayNtlVlm"]),
-                             "oi": float(c["openInterest"]) * float(c["markPx"])})
+                             "oi": float(c["openInterest"]) * float(c["markPx"]), "mark": float(c["markPx"])})
             except (TypeError, ValueError, KeyError):
                 continue
     return rows
+
+
+def hl_spot_pairs(rows):
+    """Hyperliquid USDC spot pairs that track a main-dex perp (same or Unit-wrapped name, e.g. UBTC -> BTC,
+    and a price within 3% of the perp mark, which rules out unrelated tokens sharing a ticker)."""
+    marks = {r["coin"]: r["mark"] for r in rows if r["dex"] == "main"}
+    meta, ctxs = info({"type": "spotMetaAndAssetCtxs"})
+    tok = {t["index"]: t["name"] for t in meta["tokens"]}
+    by_pair = {c["coin"]: c for c in ctxs}
+    out = {}
+    for u in meta["universe"]:
+        base, quote = tok[u["tokens"][0]], tok[u["tokens"][1]]
+        c = by_pair.get(u["name"])
+        if quote != "USDC" or not c:
+            continue
+        for perp in {base, base[1:] if base.startswith("U") else None} - {None}:
+            try:
+                px, vol = float(c["markPx"]), float(c["dayNtlVlm"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            if perp in marks and marks[perp] > 0 and abs(px / marks[perp] - 1) < 0.03:
+                if perp not in out or vol > out[perp]["vol"]:
+                    out[perp] = {"pair": u["name"], "base": base, "vol": vol}
+    return out
 
 
 def payoff(f):
@@ -126,26 +150,48 @@ def plan(r, p):
                 f"so Kelly sizing gives zero.\n" + liq)
     k = S["full_kelly_long_spot"] if long_spot else S["full_kelly_short_spot"]
     max_deploy = lev / (lev + 1)                      # spot $1 + perp margin $1/lev per $1 of notional
-    fracs = {"Full Kelly": min(k, max_deploy), "Half Kelly": min(k / 2, max_deploy)}
-    if long_spot:
-        legs = (f"buy {{n}} of {name} spot (Hyperliquid spot if listed, otherwise a centralised exchange) and "
-                f"short {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x isolated margin ({{m}} margin)")
-    else:
-        legs = (f"long {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x ({{m}} margin) and borrow and sell "
-                f"{{n}} of {name} spot (needs a margin account that lends {name}; borrow fees not included)")
-    lines = [f"  Sizing per {usd(unit)} of capital (scale linearly), hold {hold}h then close both legs:"]
-    for lab, fr in fracs.items():
-        n = fr * unit
-        lines.append(f"    {lab} ({fr:.2f}x capital): " + legs.format(n=usd(n), m=usd(n / lev))
-                     + f". Expected net profit {usd(n * p['net72_mean_bp'] / 1e4, True)} (median "
-                     f"{usd(n * p['net72_median_bp'] / 1e4, True)}, 1-in-20 bad case "
-                     f"{usd(n * p['net72_p05_bp'] / 1e4, True)}).")
-    full = fracs["Full Kelly"]
-    lines.append(liq + f" At full Kelly that size corresponds to about {usd(liq_max / full)} of capital; the "
-                 f"historical expected profit on it is {usd(liq_max * p['net72_mean_bp'] / 1e4)} before the extra "
-                 f"price impact of trading that size.")
-    lines.append("    Expected profits are historical averages for this spike level after 40 bp costs, not a forecast; "
-                 "they exclude venue failure, liquidation gaps and transfer delays.")
+    full, half = min(k, max_deploy), min(k / 2, max_deploy)
+    n_full = full * unit
+    side = "pos" if long_spot else "neg"
+    spot = r.get("hl_spot")
+    # gross historical return per $1 of notional, before costs; routes subtract their own costs
+    gross = {key: p[key] / 1e4 + S["study_cost_bp"] / 1e4 for key in ("net72_mean_bp", "net72_median_bp", "net72_p05_bp")}
+    lines = [f"  Hyperliquid spot: " + (f"yes, pair {spot['pair']} ({spot['base']}/USDC), 24h spot volume "
+                                        f"${spot['vol'] / 1e6:.1f}m." if spot else "no USDC spot pair tracks this perp.")]
+    lines.append(f"  Size per {usd(unit)} of capital (scale linearly): full Kelly {full:.2f}x = {usd(n_full)} per leg "
+                 f"(perp margin {usd(n_full / lev)} at {lev}x isolated); half Kelly {half:.2f}x = {usd(half * unit)} "
+                 f"per leg. Hold {hold}h, then close both legs.")
+    ranked = []
+    for rt in S["routes"]:
+        if side not in rt["sides"] or (rt["needs"] == "hl_spot" and not spot):
+            continue
+        c = rt["cost_bp"] / 1e4
+        ranked.append((rt, n_full * (gross["net72_mean_bp"] - c)))
+    ranked.sort(key=lambda x: (not x[0]["backtested"], -x[1]))
+    lines.append(f"  Expected net profit per {usd(unit)} at full Kelly, by route (historical mean for this level):")
+    for rt, exp in ranked:
+        tag = "" if rt["backtested"] else " [not backtested: you also pay or receive that exchange's funding]"
+        lines.append(f"    {usd(exp, True):>8}  {rt['name']} (costs ~{rt['cost_bp']} bp){tag}")
+    best = next((x for x in ranked if x[0]["backtested"]), None)
+    if best:
+        rt, exp = best
+        c = rt["cost_bp"] / 1e4
+        if long_spot:
+            where = (f"buy {usd(n_full)} of {spot['base']} on Hyperliquid spot ({spot['pair']})" if rt["needs"] == "hl_spot"
+                     else f"buy {usd(n_full)} of {name} spot on the exchange")
+            act = f"{where}, and short the same number of coins in the {r['coin']} perp on Hyperliquid"
+        else:
+            act = (f"long {usd(n_full)} of the {r['coin']} perp on Hyperliquid and borrow and sell the same number of "
+                   f"{name} coins on a margin exchange (borrow fees not included)")
+        lines.append(f"  Best backtested route: {rt['name']}. Per {usd(unit)}: {act}. Expected net profit "
+                     f"{usd(exp, True)}, median {usd(n_full * (gross['net72_median_bp'] - c), True)}, 1-in-20 bad case "
+                     f"{usd(n_full * (gross['net72_p05_bp'] - c), True)}.")
+    spot_cap = S["max_share_of_spot_volume"] * spot["vol"] if spot else None
+    lines.append(liq + (f" On Hyperliquid spot the limit is lower: about {usd(spot_cap)} "
+                        f"({100 * S['max_share_of_spot_volume']:.0f}% of 24h spot volume)." if spot else "")
+                 + f" At full Kelly {usd(liq_max)} corresponds to about {usd(liq_max / full)} of capital.")
+    lines.append("    Expected profits are historical averages for this spike level, not a forecast; they exclude venue "
+                 "failure, liquidation gaps, transfer delays and the price impact of large trades.")
     return "\n".join(lines)
 
 
@@ -189,6 +235,10 @@ def main():
     hits = [r for r in rows if abs(r["fund"]) >= THRESHOLD and r["vol"] >= MIN_VOL and hedgeable(r)
             and now - state.get(r["coin"], 0) >= COOLDOWN_H * 3600]
     hits.sort(key=lambda r: -abs(r["fund"]))
+    if hits:
+        spots = hl_spot_pairs(rows)
+        for r in hits:
+            r["hl_spot"] = spots.get(r["coin"]) if r["dex"] == "main" else None
     print(f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}: {len(rows)} markets, {len(hits)} new alerts")
     if not hits:
         return
