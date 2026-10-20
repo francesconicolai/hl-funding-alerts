@@ -104,7 +104,8 @@ def describe(r):
 
 
 def usd(x):
-    return f"-${-x:,.0f}" if round(x) < 0 else f"${x:,.0f}"
+    x = round(x)
+    return f"-${-x:,}" if x < 0 else f"${x:,}"
 
 
 def plan(r, p):
