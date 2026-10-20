@@ -165,17 +165,19 @@ def plan(r, p):
     for rt in S["routes"]:
         if side not in rt["sides"] or (rt["needs"] == "hl_spot" and not spot):
             continue
-        c = rt["cost_bp"] / 1e4
+        c = rt.get("cost_bp_by_side", {}).get(side, rt["cost_bp"]) / 1e4
         ranked.append((rt, n_full * (gross["net72_mean_bp"] - c)))
     ranked.sort(key=lambda x: (not x[0]["backtested"], -x[1]))
     lines.append(f"  Expected net profit per {usd(unit)} at full Kelly, by route (historical mean for this level):")
     for rt, exp in ranked:
         tag = "" if rt["backtested"] else " [not backtested: you also pay or receive that exchange's funding]"
-        lines.append(f"    {usd(exp, True):>8}  {rt['name']} (costs ~{rt['cost_bp']} bp){tag}")
+        cost = rt.get("cost_bp_by_side", {}).get(side, rt["cost_bp"])
+        note = f"; {rt['note']}" if rt.get("note") else ""
+        lines.append(f"    {usd(exp, True):>8}  {rt['name']} (costs ~{cost} bp{note}){tag}")
     best = next((x for x in ranked if x[0]["backtested"]), None)
     if best:
         rt, exp = best
-        c = rt["cost_bp"] / 1e4
+        c = rt.get("cost_bp_by_side", {}).get(side, rt["cost_bp"]) / 1e4
         if long_spot:
             where = (f"buy {usd(n_full)} of {spot['base']} on Hyperliquid spot ({spot['pair']})" if rt["needs"] == "hl_spot"
                      else f"buy {usd(n_full)} of {name} spot on the exchange")

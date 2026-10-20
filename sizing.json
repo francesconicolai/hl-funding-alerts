@@ -11,12 +11,74 @@
  "study_cost_bp": 40,
  "_comment_routes": "Round-trip cost in bp for both legs (entry and exit) = 2 x (hedge-leg fee + Hyperliquid perp fee) + slippage. Base-tier fees from exchange schedules and third-party guides as of 2026; check your own tier. 'needs': hl_spot = a Hyperliquid USDC spot pair tracking the perp; global = a global exchange listing the coin (not checked automatically). 'backtested': false means the route's own funding or financing was not in the event study. 'sides': which spikes the route can trade without borrowing (pos = short perp/long hedge; neg = long perp/short hedge).",
  "routes": [
-  {"name": "Hyperliquid spot + perp, limit (maker) orders", "cost_bp": 15, "needs": "hl_spot", "backtested": true, "sides": ["pos"]},
-  {"name": "Hyperliquid spot + perp, market (taker) orders", "cost_bp": 29, "needs": "hl_spot", "backtested": true, "sides": ["pos"]},
-  {"name": "Global exchange spot (Binance/OKX/Bybit, ~8-10 bp per side) + Hyperliquid perp, limit orders", "cost_bp": 23, "needs": "global", "backtested": true, "sides": ["pos"]},
-  {"name": "Global exchange spot + Hyperliquid perp, market orders", "cost_bp": 35, "needs": "global", "backtested": true, "sides": ["pos"]},
-  {"name": "UK exchange spot (~40 bp per side) + Hyperliquid perp", "cost_bp": 99, "needs": "global", "backtested": true, "sides": ["pos"]},
-  {"name": "Perp vs perp: opposite position in the same coin's perp on Binance/OKX/Bybit, limit orders", "cost_bp": 11, "needs": "global", "backtested": false, "sides": ["pos", "neg"]},
-  {"name": "Global exchange margin: borrow and sell spot + Hyperliquid perp, market orders", "cost_bp": 35, "needs": "global", "backtested": true, "sides": ["neg"]}
+  {
+   "name": "Hyperliquid spot + perp, limit (maker) orders",
+   "cost_bp": 15,
+   "needs": "hl_spot",
+   "backtested": true,
+   "sides": [
+    "pos"
+   ]
+  },
+  {
+   "name": "Hyperliquid spot + perp, market (taker) orders",
+   "cost_bp": 29,
+   "needs": "hl_spot",
+   "backtested": true,
+   "sides": [
+    "pos"
+   ]
+  },
+  {
+   "name": "Global exchange spot (Binance/OKX/Bybit, ~8-10 bp per side) + Hyperliquid perp, limit orders",
+   "cost_bp": 23,
+   "needs": "global",
+   "backtested": true,
+   "sides": [
+    "pos"
+   ]
+  },
+  {
+   "name": "Global exchange spot + Hyperliquid perp, market orders",
+   "cost_bp": 35,
+   "needs": "global",
+   "backtested": true,
+   "sides": [
+    "pos"
+   ]
+  },
+  {
+   "name": "UK exchange spot (~40 bp per side) + Hyperliquid perp",
+   "cost_bp": 99,
+   "needs": "global",
+   "backtested": true,
+   "sides": [
+    "pos"
+   ]
+  },
+  {
+   "name": "Perp vs perp: opposite position in the same coin's perp on Binance/OKX/Bybit, limit orders",
+   "cost_bp": 11,
+   "needs": "global",
+   "backtested": true,
+   "sides": [
+    "pos",
+    "neg"
+   ],
+   "cost_bp_by_side": {
+    "pos": 41,
+    "neg": 60
+   },
+   "note": "effective cost includes the other exchange's funding, which rises with Hyperliquid's (in-sample average ~30 bp on positive and ~49 bp on negative spikes); 2026 holdout +28 bp net on positive spikes, -29 bp on negative"
+  },
+  {
+   "name": "Global exchange margin: borrow and sell spot + Hyperliquid perp, market orders",
+   "cost_bp": 35,
+   "needs": "global",
+   "backtested": true,
+   "sides": [
+    "neg"
+   ]
+  }
  ]
 }
