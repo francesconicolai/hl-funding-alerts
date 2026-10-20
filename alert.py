@@ -31,6 +31,9 @@ STATE = HERE / "state" / "last_alert.json"
 PAYOFF = json.loads((HERE / "spike_payoff.json").read_text())
 with open(HERE / "xyz_share_map.csv", newline="") as fh:  # only markets validated against share prices
     SHARES = {r["market"]: r["yahoo"] for r in csv.DictReader(fh)}
+SIZING = json.loads((HERE / "sizing.json").read_text())
+# xyz stock perps: hedged backtest on Samsung and SK hynix spikes (Feb-Oct 2026), mean net per trade
+XYZ_HIST = {"net72_mean_bp": -69, "share_losing_72h_pct": 73}
 
 
 def info(payload):
@@ -97,7 +100,46 @@ def describe(r):
                 "in 71-88% of cases.")
     return (f"{r['coin']}: funding {100 * f:+.0f}%/yr (current hour, predicted), premium {1e4 * r['prem']:+.1f} bp, "
             f"24h volume ${r['vol'] / 1e6:.1f}m, open interest ${r['oi'] / 1e6:.1f}m\n"
-            f"  Trade: {trade}. Hedge: {hedge}.\n  {hist}")
+            f"  Trade: {trade}. Hedge: {hedge}.\n  {hist}\n" + plan(r, p))
+
+
+def usd(x):
+    return f"-${-x:,.0f}" if round(x) < 0 else f"${x:,.0f}"
+
+
+def plan(r, p):
+    """Trade instructions, Kelly sizes and expected profit for the configured capital."""
+    S = SIZING
+    cap, lev, hold = S["capital_usd"], S["perp_leverage"], S["hold_hours"]
+    name = r["coin"].split(":", 1)[-1]
+    long_spot = r["fund"] > 0
+    if r["dex"] == "xyz":
+        return (f"  Sizing rule: 0 (no position). The hedged history for xyz stock perps is negative "
+                f"(mean {XYZ_HIST['net72_mean_bp']} bp per trade, {XYZ_HIST['share_losing_72h_pct']}% losing), "
+                f"so Kelly sizing gives zero.")
+    k = S["full_kelly_long_spot"] if long_spot else S["full_kelly_short_spot"]
+    max_deploy = lev / (lev + 1)                      # spot $1 + perp margin $1/lev per $1 of notional
+    vol_cap = S["max_share_of_daily_volume"] * r["vol"]
+    sizes = {"Full Kelly": min(k, max_deploy) * cap, "Half Kelly": min(k / 2, max_deploy) * cap}
+    sizes = {lab: min(v, vol_cap) for lab, v in sizes.items()}
+    if long_spot:
+        legs = (f"buy {{n}} of {name} spot (Hyperliquid spot if listed, otherwise a centralised exchange) and "
+                f"short {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x isolated margin ({{m}} margin)")
+    else:
+        legs = (f"long {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x ({{m}} margin) and borrow and sell "
+                f"{{n}} of {name} spot (needs a margin account that lends {name}; borrow fees not included)")
+    lines = [f"  Sizing for capital {usd(cap)} (edit sizing.json), hold {hold}h then close both legs:"]
+    for lab, n in sizes.items():
+        exp = n * p["net72_mean_bp"] / 1e4
+        med = n * p["net72_median_bp"] / 1e4
+        bad = n * p["net72_p05_bp"] / 1e4
+        lines.append(f"    {lab}: " + legs.format(n=usd(n), m=usd(n / lev))
+                     + f". Expected net profit {usd(exp)} (median {usd(med)}, 1-in-20 bad case {usd(bad)}).")
+    if vol_cap < min(k, max_deploy) * cap:
+        lines.append(f"    Capped at {100 * S['max_share_of_daily_volume']:.0f}% of 24h volume ({usd(vol_cap)}).")
+    lines.append("    Expected profits are historical averages for this spike level after 40 bp costs, not a forecast; "
+                 "they exclude venue failure, liquidation gaps and transfer delays.")
+    return "\n".join(lines)
 
 
 def send(subject, body):

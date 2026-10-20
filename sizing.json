@@ -1,0 +1,9 @@
+{
+ "_comment": "Inputs for the sizing block in alert emails. Edit capital_usd to your own figure. full_kelly_* is hedged notional per $ of capital from the event study (2023-05 to 2026-10, spikes >= 200%/yr, $5M volume, 72h hold, 40 bp costs) under a 0.2%-per-trade chance of losing the whole position (venue or stablecoin failure). The short_spot side excludes the cost of borrowing spot.",
+ "capital_usd": 10000,
+ "full_kelly_long_spot": 0.64,
+ "full_kelly_short_spot": 0.75,
+ "perp_leverage": 3,
+ "max_share_of_daily_volume": 0.02,
+ "hold_hours": 72
+}
