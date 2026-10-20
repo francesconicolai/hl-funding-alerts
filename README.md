@@ -4,8 +4,8 @@ GitHub Actions runs `alert.py` every 30 minutes (`.github/workflows/alert.yml`).
 when a hedgeable Hyperliquid perp (main-dex coin, or xyz stock perp with a validated listed
 share) with 24h volume of at least $5M has
 predicted funding beyond +-200% a year, at most once per market per 24 hours. Each alert
-carries the historical hedged payoff for that spike level, the trade legs, Kelly sizes for the
-capital in `sizing.json` and the expected profit (`spike_payoff.json`, from the
+carries the historical hedged payoff for that spike level, the trade legs, Kelly sizes per $1,000 of
+capital (`sizing.json`), a liquidity-based maximum trade and the expected profit (`spike_payoff.json`, from the
 event study in the parent project, `docs/RESULTS_20261019_funding_spikes.md`).
 
 ## Secrets (Settings -> Secrets and variables -> Actions)

@@ -103,41 +103,47 @@ def describe(r):
             f"  Trade: {trade}. Hedge: {hedge}.\n  {hist}\n" + plan(r, p))
 
 
-def usd(x):
-    x = round(x)
-    return f"-${-x:,}" if x < 0 else f"${x:,}"
+def usd(x, cents=False):
+    x = round(x, 2 if cents else 0)
+    body = f"{abs(x):,.2f}" if cents else f"{abs(x):,.0f}"
+    return f"-${body}" if x < 0 else f"${body}"
 
 
 def plan(r, p):
-    """Trade instructions, Kelly sizes and expected profit for the configured capital."""
+    """Trade instructions and Kelly sizes per unit of capital, plus a liquidity-based maximum trade."""
     S = SIZING
-    cap, lev, hold = S["capital_usd"], S["perp_leverage"], S["hold_hours"]
+    unit, lev, hold = S["unit_capital_usd"], S["perp_leverage"], S["hold_hours"]
     name = r["coin"].split(":", 1)[-1]
     long_spot = r["fund"] > 0
+    liq_max = min(S["max_share_of_daily_volume"] * r["vol"], S["max_share_of_open_interest"] * r["oi"])
+    liq = (f"  Liquidity maximum: about {usd(liq_max)} of position per leg (the smaller of "
+           f"{100 * S['max_share_of_daily_volume']:.0f}% of 24h perp volume and "
+           f"{100 * S['max_share_of_open_interest']:.0f}% of open interest). Larger trades move the price and funding "
+           f"against you.")
     if r["dex"] == "xyz":
         return (f"  Sizing rule: 0 (no position). The hedged history for xyz stock perps is negative "
                 f"(mean {XYZ_HIST['net72_mean_bp']} bp per trade, {XYZ_HIST['share_losing_72h_pct']}% losing), "
-                f"so Kelly sizing gives zero.")
+                f"so Kelly sizing gives zero.\n" + liq)
     k = S["full_kelly_long_spot"] if long_spot else S["full_kelly_short_spot"]
     max_deploy = lev / (lev + 1)                      # spot $1 + perp margin $1/lev per $1 of notional
-    vol_cap = S["max_share_of_daily_volume"] * r["vol"]
-    sizes = {"Full Kelly": min(k, max_deploy) * cap, "Half Kelly": min(k / 2, max_deploy) * cap}
-    sizes = {lab: min(v, vol_cap) for lab, v in sizes.items()}
+    fracs = {"Full Kelly": min(k, max_deploy), "Half Kelly": min(k / 2, max_deploy)}
     if long_spot:
         legs = (f"buy {{n}} of {name} spot (Hyperliquid spot if listed, otherwise a centralised exchange) and "
                 f"short {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x isolated margin ({{m}} margin)")
     else:
         legs = (f"long {{n}} of the {r['coin']} perp on Hyperliquid at {lev}x ({{m}} margin) and borrow and sell "
                 f"{{n}} of {name} spot (needs a margin account that lends {name}; borrow fees not included)")
-    lines = [f"  Sizing for capital {usd(cap)} (edit sizing.json), hold {hold}h then close both legs:"]
-    for lab, n in sizes.items():
-        exp = n * p["net72_mean_bp"] / 1e4
-        med = n * p["net72_median_bp"] / 1e4
-        bad = n * p["net72_p05_bp"] / 1e4
-        lines.append(f"    {lab}: " + legs.format(n=usd(n), m=usd(n / lev))
-                     + f". Expected net profit {usd(exp)} (median {usd(med)}, 1-in-20 bad case {usd(bad)}).")
-    if vol_cap < min(k, max_deploy) * cap:
-        lines.append(f"    Capped at {100 * S['max_share_of_daily_volume']:.0f}% of 24h volume ({usd(vol_cap)}).")
+    lines = [f"  Sizing per {usd(unit)} of capital (scale linearly), hold {hold}h then close both legs:"]
+    for lab, fr in fracs.items():
+        n = fr * unit
+        lines.append(f"    {lab} ({fr:.2f}x capital): " + legs.format(n=usd(n), m=usd(n / lev))
+                     + f". Expected net profit {usd(n * p['net72_mean_bp'] / 1e4, True)} (median "
+                     f"{usd(n * p['net72_median_bp'] / 1e4, True)}, 1-in-20 bad case "
+                     f"{usd(n * p['net72_p05_bp'] / 1e4, True)}).")
+    full = fracs["Full Kelly"]
+    lines.append(liq + f" At full Kelly that size corresponds to about {usd(liq_max / full)} of capital; the "
+                 f"historical expected profit on it is {usd(liq_max * p['net72_mean_bp'] / 1e4)} before the extra "
+                 f"price impact of trading that size.")
     lines.append("    Expected profits are historical averages for this spike level after 40 bp costs, not a forecast; "
                  "they exclude venue failure, liquidation gaps and transfer delays.")
     return "\n".join(lines)
