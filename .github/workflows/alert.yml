@@ -14,7 +14,7 @@ permissions:
   contents: write   # to commit state/last_alert.json after an alert
 
 concurrency:
-  group: funding-spike-alert
+  group: state-commits
   cancel-in-progress: false
 
 jobs:
@@ -42,5 +42,6 @@ jobs:
             git config user.email "actions@users.noreply.github.com"
             git add state/last_alert.json
             git commit -m "Update alert state"
+            git pull --rebase
             git push
           fi

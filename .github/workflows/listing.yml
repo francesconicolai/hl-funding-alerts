@@ -1,0 +1,41 @@
+name: listing-short-paper-record
+
+on:
+  schedule:
+    - cron: "40 1 * * *"   # daily after the UTC close; late starts are fine, the logic is date-based
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: state-commits
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update the paper-trading record
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        run: python listing_tracker.py
+      - name: Save state
+        run: |
+          if [ -n "$(git status --porcelain state)" ]; then
+            git config user.name "funding-alert-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add state
+            git commit -m "Update listing paper record"
+            git pull --rebase
+            git push
+          fi

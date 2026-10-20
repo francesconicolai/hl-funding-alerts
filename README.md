@@ -8,6 +8,11 @@ carries the historical hedged payoff for that spike level, the trade legs, Kelly
 capital (`sizing.json`), a liquidity-based maximum trade and the expected profit (`spike_payoff.json`, from the
 event study in the parent project, `docs/RESULTS_20261019_funding_spikes.md`).
 
+A second workflow (`.github/workflows/listing.yml`, daily) runs `listing_tracker.py`: a forward
+paper-trading record of capped new-listing shorts (`docs/SPEC_listing_short_capped.md` in the
+research project), with an email on each paper entry and exit and the ledger in
+`state/listing_ledger.csv`.
+
 ## Secrets (Settings -> Secrets and variables -> Actions)
 
 - `SMTP_USER`: sending address, e.g. a Gmail address
