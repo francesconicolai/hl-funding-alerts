@@ -117,3 +117,4 @@ outcome,asset,source,threshold,expiry,entry_ts,side,price,fair_p,size,deribit_ex
 84858,BTC,trade-second-vwap-v2 price grid https://outfox.trade/explorer/?perp=BTC,46000.0,2026-12-24T21:00:00+00:00,2026-12-24T10:20:09+00:00,NO,0.012719999999999954,0.9459373804181996,35.0,2026-12-25T08:00:00+00:00,open,,,
 84856,BTC,trade-second-vwap-v2 price grid https://outfox.trade/explorer/?perp=BTC,46500.0,2026-12-24T21:00:00+00:00,2026-12-24T10:20:09+00:00,NO,0.02903,0.9156009852319996,35.0,2026-12-25T08:00:00+00:00,open,,,
 84846,BTC,trade-second-vwap-v2 price grid https://outfox.trade/explorer/?perp=BTC,50000.0,2026-12-24T21:00:00+00:00,2026-12-24T10:20:09+00:00,YES,0.01914,0.08484997273349999,35.0,2026-12-25T08:00:00+00:00,open,,,
+84835,BTC,1s VWAP (size weighted; carry; 1d) https://outfox.trade/explorer/?perp=BTC,47200.0,2026-12-24T21:00:00+00:00,2026-12-24T18:43:30+00:00,NO,0.041100000000000025,0.8857998562753301,64.0,2026-12-25T08:00:00+00:00,open,,,
